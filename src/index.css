@@ -114,7 +114,7 @@
 .status-divider { height: .85rem; width: 1px; background: var(--border); margin-inline: .25rem; }
 #main-content { min-height: calc(100svh - 4.25rem); }
 
-.service-home { width: min(70rem, 100%); margin-inline: auto; padding: clamp(1.25rem, 4vw, 3.5rem); }
+.service-home { width: 100%; max-width: 91rem; margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); }
 .service-home-heading { max-width: 52rem; padding-bottom: 2.25rem; border-bottom: 1px solid var(--border); }
 .context-line { color: var(--primary); font-size: .78rem; font-weight: 700; margin: 0 0 .7rem; }
 h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 4.75rem); line-height: .98; letter-spacing: -.025em; font-weight: 500; }
