@@ -16,6 +16,7 @@ export default Alchemy.Stack(
       migrations: "./migrations",
     })
     const website = yield* Cloudflare.Website.Vite("CarezCare", {
+      name: "carezcare",
       main: "./src/worker.ts",
       assets: {
         notFoundHandling: "single-page-application",
