@@ -9,7 +9,7 @@ import {
   type InlineDataPart,
 } from "firebase/ai"
 
-import type { GeneratedResult, InferenceSource, ToolDefinition } from "@/domain/tools"
+import { recordKindsById, type GeneratedResult, type InferenceSource, type RecordKind, type ToolDefinition } from "@/domain/tools"
 
 
 const supportedFileTypes = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"])
@@ -49,6 +49,7 @@ export async function runTool(
   tool: ToolDefinition,
   input: string,
   file?: File,
+  recordKind: RecordKind | null = null,
 ): Promise<ToolRunResult> {
   if (!hasFirebaseConfig) {
     throw new Error("AI is not configured. Add the Firebase web configuration and reload the app.")
@@ -64,6 +65,10 @@ export async function runTool(
 
   if (file && file.size > maxInlineFileBytes) {
     throw new Error("The file must be 15 MB or smaller.")
+  }
+  const recordContext = recordKind ? recordKindsById[recordKind] : null
+  if (tool.requiresRecordKind && !recordContext) {
+    throw new Error("Choose the type of health record.")
   }
 
   const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig)
@@ -102,7 +107,7 @@ export async function runTool(
   })
   await model.initializeDeviceModel()
 
-  const prompt = `${tool.purpose}\nTask: ${file ? tool.cloudTask : tool.localTask}\nOutput focus: ${tool.outputGuidance}\nSafety boundary: ${tool.safetyNote}\nWrite summary as one clear paragraph of two to four sentences. Keep keyFindings and nextSteps short and prioritized. Put complete source-preserving extraction in details. Use an empty array when a section has no supported content.\n${input ? `User context:\n${input}` : "Read the attached document."}`
+  const prompt = `${tool.purpose}\nTask: ${file ? tool.cloudTask : tool.localTask}${recordContext ? `\nRecord type: ${recordContext.label}\nRecord purpose: ${recordContext.purpose}\nRecord safety boundary: ${recordContext.safetyNote}\nRecord output focus: ${recordContext.outputGuidance}` : ""}\nOutput focus: ${tool.outputGuidance}\nSafety boundary: ${tool.safetyNote}\nWrite summary as one clear paragraph of two to four sentences. Keep keyFindings and nextSteps short and prioritized. Put complete source-preserving extraction in details. Use an empty array when a section has no supported content.\n${input ? `User context:\n${input}` : "Read the attached document."}`
   const request: Array<string | InlineDataPart> = file
     ? [await fileToInlineData(file), prompt]
     : [prompt]

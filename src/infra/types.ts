@@ -12,17 +12,17 @@ export interface GeneratedResult {
   readonly details: readonly string[];
 }
 
-
 export interface ToolRecord {
   readonly input: string;
-  readonly result: GeneratedResult | readonly string[];
+  readonly recordKind: string | null;
+  readonly result: GeneratedResult | null;
   readonly source: InferenceSource | null;
   readonly reviewed: boolean;
   readonly updatedAt: string | null;
 }
 
 export interface WorkspaceSnapshot {
-  readonly version: 2;
+  readonly version: 3;
   readonly records: Readonly<Record<string, ToolRecord>>;
   readonly journey: {
     readonly completed: readonly string[];

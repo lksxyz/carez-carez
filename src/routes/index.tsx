@@ -1,40 +1,48 @@
 import { createRoute, Link } from "@tanstack/react-router"
-import { FolderOpen, Heartbeat, Notebook } from "@phosphor-icons/react"
+import { ArrowRight, FileText, Question, TextAlignLeft, WarningCircle } from "@phosphor-icons/react"
 
 import { toolDefinitions } from "@/domain/tools"
 import { Route as rootRoute } from "@/routes/__root"
 
-const groups = ["Recovery", "Documents", "Health record"] as const
-const groupIcons = { Recovery: Heartbeat, Documents: FolderOpen, "Health record": Notebook }
+const workflowIcons = {
+  explain: TextAlignLeft,
+  document: FileText,
+  questions: Question,
+}
 
-function ServiceCatalog() {
+function WorkspaceHome() {
   return (
     <div className="service-home">
       <header className="service-home-heading">
-        <h1>What do you need help with?</h1>
-        <p>Choose a service. Each one explains the source first, keeps the original details, and asks you to review the result.</p>
+        <h1>Understand the record. Keep the source in control.</h1>
+        <p>Start with selected text or a complete document. Carez Care explains only what the source supports, then helps turn unresolved points into questions for a clinician.</p>
       </header>
-      <div className="service-groups">
-        {groups.map((group) => {
-          const GroupIcon = groupIcons[group]
-          const tools = toolDefinitions.filter((tool) => tool.group === group)
+
+      <nav className="workflow-picker" aria-label="Choose a patient review tool">
+        {toolDefinitions.map((tool) => {
+          const WorkflowIcon = workflowIcons[tool.id]
           return (
-            <section className="service-group" key={group} aria-labelledby={`group-${group.replace(" ", "-")}`}>
-              <h2 id={`group-${group.replace(" ", "-")}`}><GroupIcon aria-hidden="true" />{group}</h2>
-              <div className="service-list">
-                {tools.map((tool) => (
-                  <Link className="service-link" key={tool.id} to="/tools/$toolId" params={{ toolId: tool.id }}>
-                    <strong>{tool.label}</strong>
-                    <span>{tool.purpose}</span>
-                  </Link>
-                ))}
-              </div>
-            </section>
+            <Link className="workflow-tab" key={tool.id} to="/tools/$toolId" params={{ toolId: tool.id }}>
+              <span className="workflow-tab-icon" aria-hidden="true"><WorkflowIcon weight="bold" /></span>
+              <span className="workflow-tab-copy">
+                <strong>{tool.label}</strong>
+                <span>{tool.purpose}</span>
+              </span>
+              <span className="workflow-tab-action">Choose <ArrowRight aria-hidden="true" /></span>
+            </Link>
           )
         })}
-      </div>
+      </nav>
+
+      <aside className="boundary-callout home-boundary">
+        <WarningCircle aria-hidden="true" weight="fill" />
+        <div>
+          <strong>Review aid, not medical advice</strong>
+          <p>Carez Care does not diagnose, change medication directions, interpret medical images, or decide urgency. Compare every result with the original record.</p>
+        </div>
+      </aside>
     </div>
   )
 }
 
-export const Route = createRoute({ getParentRoute: () => rootRoute, path: "/", component: ServiceCatalog })
+export const Route = createRoute({ getParentRoute: () => rootRoute, path: "/", component: WorkspaceHome })

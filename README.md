@@ -1,6 +1,6 @@
 # Carez Care
 
-Patient-support platform using real hybrid on-device and Firebase cloud inference across ten bounded tools. It does not ship deterministic or mocked AI output.
+Patient-support platform using Firebase AI Logic hybrid inference across three focused workflows: explain selected text, review a document, and prepare doctor questions. It does not ship deterministic or mocked AI output.
 
 ## Stack
 
@@ -46,9 +46,9 @@ VITE_FIREBASE_APPCHECK_SITE_KEY=...
 
 Do not commit App Check debug tokens or service credentials. On-device web inference requires a supported Chrome desktop installation and the downloaded local model. The first AI action initializes that model and may take several minutes while Chrome downloads it. Each successful response exposes `ON_DEVICE` or `IN_CLOUD` in the interface.
 
-Every tool accepts pasted text or a PDF, JPEG, PNG, or WebP file up to 15 MB and sends file input directly to Firebase AI Logic as inline multimodal input. Medical images such as X-rays and CT scans are explicitly out of scope.
+The document-review workflow accepts pasted text or a PDF, JPEG, PNG, or WebP file up to 15 MB and sends file input directly to Firebase AI Logic as inline multimodal input. Medical images such as X-rays and CT scans are explicitly out of scope.
 
-Every tool returns the same patient-facing structure: a plain-language summary, prioritized key findings, practical review or follow-up steps, and complete extracted details. The summary remains bounded by each tool's safety rules and never replaces the original record.
+All three workflows return the same patient-facing structure: a plain-language summary, prioritized findings, practical review steps, and complete extracted details. The selected-text workflow applies distinct safety boundaries for care instructions, lab results, medication directions, medical bills, and other health records.
 
 Firebase AI Logic enforces App Check. Local development enables the debug provider automatically: copy the debug token printed in the browser console, then register it under Firebase Console → App Check → Apps → your Web app → Manage debug tokens. Production requires a score-based reCAPTCHA Enterprise site key in `VITE_FIREBASE_APPCHECK_SITE_KEY`.
 
@@ -89,5 +89,5 @@ Browser
             └─ D1 workspace
 ```
 
-The D1 API accepts only the ten known tool records, rejects requests over 256 KiB, uses parameterized statements, and stores one fixed workspace. This boundary is a single-workspace design, not multi-user production authentication.
+The D1 API accepts only the three known workflow records, rejects requests over 256 KiB, uses parameterized statements, and stores one fixed workspace. Version 3 intentionally starts a clean workspace instead of importing the earlier ten-tool draft. This boundary is a single-workspace design, not multi-user production authentication.
 

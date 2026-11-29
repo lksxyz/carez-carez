@@ -4,11 +4,10 @@ const WORKSPACE_ID = "workspace";
 const WORKSPACE_PATH = "/api/workspace";
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_FIELD_LENGTH = 50_000;
-const TOOL_IDS = [
-  "instructions", "questions", "symptoms", "labs", "bills",
-  "medications", "profile", "prevention", "recap", "documents",
-] as const;
+const TOOL_IDS = ["explain", "document", "questions"] as const;
+const RECORD_KINDS = ["care-instructions", "lab-result", "medication", "medical-bill", "other"] as const;
 const VALID_TOOL_IDS: Readonly<Record<string, boolean>> = Object.fromEntries(TOOL_IDS.map((id) => [id, true]));
+const VALID_RECORD_KINDS: Readonly<Record<string, boolean>> = Object.fromEntries(RECORD_KINDS.map((id) => [id, true]));
 const VALID_INFERENCE_SOURCES: Readonly<Record<string, true>> = { ON_DEVICE: true, IN_CLOUD: true };
 
 interface WorkspaceRow {
@@ -50,7 +49,7 @@ function isStringArray(value: unknown): value is string[] {
 }
 
 function isGeneratedResult(value: unknown): boolean {
-  return isStringArray(value) || (
+  return (
     isObject(value) &&
     hasOnlyKeys(value, ["summary", "keyFindings", "nextSteps", "details"]) &&
     typeof value.summary === "string" &&
@@ -61,20 +60,22 @@ function isGeneratedResult(value: unknown): boolean {
   );
 }
 
-
 function isWorkspaceSnapshot(value: unknown): value is WorkspaceSnapshot {
   if (!isObject(value) || !hasOnlyKeys(value, ["version", "records", "journey", "updatedAt"])) return false;
   const { version, records, journey, updatedAt } = value;
-  if (version !== 2 || typeof updatedAt !== "string" || !isObject(records) || !isObject(journey)) return false;
+  if (version !== 3 || typeof updatedAt !== "string" || !isObject(records) || !isObject(journey)) return false;
   if (!hasOnlyKeys(journey, ["completed", "activeTool"]) || !Array.isArray(journey.completed) || typeof journey.activeTool !== "string") return false;
   if (!VALID_TOOL_IDS[journey.activeTool] || !journey.completed.every((id) => typeof id === "string" && VALID_TOOL_IDS[id])) return false;
   if (!hasOnlyKeys(records, TOOL_IDS)) return false;
 
   return TOOL_IDS.every((toolId) => {
     const record = records[toolId];
-    if (!isObject(record) || !hasOnlyKeys(record, ["input", "result", "source", "reviewed", "updatedAt"])) return false;
+    if (!isObject(record) || !hasOnlyKeys(record, ["input", "recordKind", "result", "source", "reviewed", "updatedAt"])) return false;
     if (typeof record.input !== "string" || record.input.length > MAX_FIELD_LENGTH || typeof record.reviewed !== "boolean") return false;
-    if (!isGeneratedResult(record.result)) return false;
+    if (toolId === "explain") {
+      if (typeof record.recordKind !== "string" || !VALID_RECORD_KINDS[record.recordKind]) return false;
+    } else if (record.recordKind !== null) return false;
+    if (record.result !== null && !isGeneratedResult(record.result)) return false;
     if (record.source !== null && (typeof record.source !== "string" || !VALID_INFERENCE_SOURCES[record.source])) return false;
     if (record.updatedAt !== null && typeof record.updatedAt !== "string") return false;
     return true;
@@ -211,7 +212,7 @@ async function parseWorkspaceRequest(request: Request): Promise<WorkspaceSnapsho
     throw new ApiError(
       422,
       "invalid_workspace",
-      "Workspace must contain version 2, ten known tool records, journey state, and an updated timestamp.",
+      "Workspace must contain version 3, three known workflow records, journey state, and an updated timestamp.",
     );
   }
 
