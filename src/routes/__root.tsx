@@ -1,97 +1,60 @@
-import { useEffect, useState, type PropsWithChildren } from "react"
+import { type PropsWithChildren } from "react"
 import { createRootRoute, Link, Outlet, useRouterState } from "@tanstack/react-router"
-import { FileText, FirstAidKit, House, Question, ShieldCheck, TextAlignLeft } from "@phosphor-icons/react"
+import { FileText, FirstAidKit, House, Question, TextAlignLeft } from "@phosphor-icons/react"
 
-import { toolDefinitions, toolsById, type ToolId } from "@/domain/tools"
-import { cn } from "@/lib/utils"
-import { isFirebaseConfigured } from "@/lib/hybrid-ai"
+import { recordKindsByRouteSegment, toolsById, type ToolId } from "@/domain/tools"
 
-const workflowIcons = {
-  explain: TextAlignLeft,
-  document: FileText,
-  questions: Question,
-}
-
-function NavigationLink({ to, label, icon: Icon }: { to: string; label: string; icon: typeof House }) {
-  return (
-    <Link to={to} className="nav-link" activeProps={{ "aria-current": "page", className: "nav-link nav-link-active" }}>
-      <Icon aria-hidden="true" />
-      <span>{label}</span>
-    </Link>
-  )
-}
-
-function MobileNavigationLink({ to, label, icon: Icon }: { to: string; label: string; icon: typeof House }) {
-  return (
-    <Link to={to} className="mobile-nav-link" activeProps={{ "aria-current": "page", className: "mobile-nav-link mobile-nav-link-active" }}>
-      <Icon aria-hidden="true" weight="bold" />
-      <span>{label}</span>
-    </Link>
-  )
-}
-
-function WorkflowNavigation() {
-  return (
-    <>
-      <NavigationLink to="/" label="Workflow overview" icon={House} />
-      <h2>Patient review</h2>
-      {toolDefinitions.map((tool) => (
-        <NavigationLink key={tool.id} to={`/tools/${tool.id}`} label={tool.shortLabel} icon={workflowIcons[tool.id]} />
-      ))}
-    </>
-  )
-}
+const primaryNavigation = [
+  { label: "Home", icon: House, toolId: null },
+  { label: "Explain", icon: TextAlignLeft, toolId: "explain" },
+  { label: "Review", icon: FileText, toolId: "document" },
+  { label: "Questions", icon: Question, toolId: "questions" },
+] as const
 
 function AppShell({ children }: PropsWithChildren) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const currentId = pathname.startsWith("/tools/") ? pathname.split("/").at(-1) as ToolId : null
-  const currentTool = currentId ? toolsById[currentId] : null
-  const [apiStatus, setApiStatus] = useState<"checking" | "connected" | "local">("checking")
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch("/api/workspace", { signal: controller.signal })
-      .then((response) => setApiStatus(response.ok ? "connected" : "local"))
-      .catch(() => setApiStatus("local"))
-    return () => controller.abort()
-  }, [])
-
+  const segments = pathname.split("/").filter(Boolean)
+  const toolId = segments[0] === "tools" && segments[1] in toolsById ? segments[1] as ToolId : null
+  const recordKind = segments[2] ? recordKindsByRouteSegment[segments[2]] : null
+  const pageTitle = recordKind
+    ? "Explain Text"
+    : toolId
+      ? toolsById[toolId].shortLabel
+      : "Home"
 
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#main-content">Skip to workspace</a>
-      <aside className="desktop-nav" aria-label="Primary navigation">
-        <div className="brand-lockup">
-          <span className="brand-mark" aria-hidden="true"><FirstAidKit weight="fill" /></span>
-          <div><strong>Carez Care</strong><span>Patient review workspace</span></div>
-        </div>
-        <WorkflowNavigation />
-        <div className="privacy-note">
-          <ShieldCheck aria-hidden="true" weight="fill" />
-          <div><strong>Source first</strong><span>Review every generated result</span></div>
-        </div>
-      </aside>
-
-      <div className="workspace-frame">
+    <div className="site-frame">
+      <div className="app-shell">
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <header className="topbar">
-          <div><span className="mobile-brand">Carez Care</span><strong>{currentTool?.label ?? "Workflow overview"}</strong></div>
-          <div className="system-status" aria-label="System status">
-            <span className={cn("status-dot", apiStatus === "connected" && "status-connected")} aria-hidden="true" />
-            <span>{apiStatus === "checking" ? "Checking storage" : apiStatus === "connected" ? "Cloudflare connected" : "Browser storage"}</span>
-            <span className="status-divider" aria-hidden="true" />
-            <span>{isFirebaseConfigured ? "Hybrid AI ready" : "AI configuration required"}</span>
-          </div>
+          <Link to="/" className="brand-mark" aria-label="Carez Care home"><FirstAidKit aria-hidden="true" weight="fill" /></Link>
+          <div><strong>Carez Care</strong><span>{pageTitle}</span></div>
         </header>
+
         <main id="main-content" tabIndex={-1}>{children}</main>
+
+        <nav className="bottom-nav" aria-label="Primary navigation">
+          {primaryNavigation.map(({ label, icon: Icon, toolId: destinationToolId }) => (
+            destinationToolId ? (
+              <Link
+                key={destinationToolId}
+                to="/tools/$toolId"
+                params={{ toolId: destinationToolId }}
+                className="bottom-nav-link"
+                activeProps={{ "aria-current": "page", className: "bottom-nav-link bottom-nav-link-active" }}
+              >
+                <span className="bottom-nav-icon"><Icon aria-hidden="true" weight="bold" /></span>
+                <span className="bottom-nav-label">{label}</span>
+              </Link>
+            ) : (
+              <Link key="home" to="/" activeOptions={{ exact: true }} className="bottom-nav-link" activeProps={{ "aria-current": "page", className: "bottom-nav-link bottom-nav-link-active" }}>
+                <span className="bottom-nav-icon"><Icon aria-hidden="true" weight="bold" /></span>
+                <span className="bottom-nav-label">{label}</span>
+              </Link>
+            )
+          ))}
+        </nav>
       </div>
-
-      <nav className="mobile-bottom-nav" aria-label="Primary navigation">
-        <MobileNavigationLink to="/" label="Overview" icon={House} />
-        {toolDefinitions.map((tool) => (
-          <MobileNavigationLink key={tool.id} to={`/tools/${tool.id}`} label={tool.shortLabel} icon={workflowIcons[tool.id]} />
-        ))}
-      </nav>
-
     </div>
   )
 }

@@ -1,48 +1,41 @@
 import { createRoute, Link } from "@tanstack/react-router"
-import { ArrowRight, FileText, Question, TextAlignLeft, WarningCircle } from "@phosphor-icons/react"
+import { FileText, Question, ShieldCheck, TextAlignLeft } from "@phosphor-icons/react"
 
 import { toolDefinitions } from "@/domain/tools"
 import { Route as rootRoute } from "@/routes/__root"
 
-const workflowIcons = {
+const toolIcons = {
   explain: TextAlignLeft,
   document: FileText,
   questions: Question,
 }
 
-function WorkspaceHome() {
+function Home() {
   return (
-    <div className="service-home">
-      <header className="service-home-heading">
-        <h1>Understand the record. Keep the source in control.</h1>
-        <p>Start with selected text or a complete document. Carez Care explains only what the source supports, then helps turn unresolved points into questions for a clinician.</p>
+    <div className="home-page">
+      <header className="home-heading">
+        <h1>Make sense of a health record.</h1>
+        <p>Choose what you need. Carez Care stays within the text you provide and keeps the original record in control.</p>
       </header>
 
-      <nav className="workflow-picker" aria-label="Choose a patient review tool">
+      <nav className="tool-launchers" aria-label="Choose a review tool">
         {toolDefinitions.map((tool) => {
-          const WorkflowIcon = workflowIcons[tool.id]
+          const Icon = toolIcons[tool.id]
           return (
-            <Link className="workflow-tab" key={tool.id} to="/tools/$toolId" params={{ toolId: tool.id }}>
-              <span className="workflow-tab-icon" aria-hidden="true"><WorkflowIcon weight="bold" /></span>
-              <span className="workflow-tab-copy">
-                <strong>{tool.label}</strong>
-                <span>{tool.purpose}</span>
-              </span>
-              <span className="workflow-tab-action">Choose <ArrowRight aria-hidden="true" /></span>
+            <Link className="tool-launcher" key={tool.id} to="/tools/$toolId" params={{ toolId: tool.id }}>
+              <span className="tool-launcher-icon" aria-hidden="true"><Icon weight="duotone" /></span>
+              <span><strong>{tool.shortLabel}</strong><small>{tool.purpose}</small></span>
             </Link>
           )
         })}
       </nav>
 
-      <aside className="boundary-callout home-boundary">
-        <WarningCircle aria-hidden="true" weight="fill" />
-        <div>
-          <strong>Review aid, not medical advice</strong>
-          <p>Carez Care does not diagnose, change medication directions, interpret medical images, or decide urgency. Compare every result with the original record.</p>
-        </div>
+      <aside className="source-note">
+        <ShieldCheck aria-hidden="true" weight="fill" />
+        <div><strong>Source first</strong><p>Carez Care does not diagnose, change medication directions, interpret medical images, or decide urgency. Compare every result with the original record.</p></div>
       </aside>
     </div>
   )
 }
 
-export const Route = createRoute({ getParentRoute: () => rootRoute, path: "/", component: WorkspaceHome })
+export const Route = createRoute({ getParentRoute: () => rootRoute, path: "/", component: Home })

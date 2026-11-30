@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ToolsToolIdRouteImport } from './routes/tools.$toolId'
+import { Route as ToolsExplainRecordKindRouteImport } from './routes/tools.explain.$recordKind'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const ToolsToolIdRoute = ToolsToolIdRouteImport.update({
   path: '/tools/$toolId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsExplainRecordKindRoute = ToolsExplainRecordKindRouteImport.update({
+  id: '/tools/explain/$recordKind',
+  path: '/tools/explain/$recordKind',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/tools/$toolId': typeof ToolsToolIdRoute
+  '/tools/explain/$recordKind': typeof ToolsExplainRecordKindRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/tools/$toolId': typeof ToolsToolIdRoute
+  '/tools/explain/$recordKind': typeof ToolsExplainRecordKindRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/tools/$toolId': typeof ToolsToolIdRoute
+  '/tools/explain/$recordKind': typeof ToolsExplainRecordKindRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/tools/$toolId'
+  fullPaths: '/' | '/tools/$toolId' | '/tools/explain/$recordKind'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/tools/$toolId'
-  id: '__root__' | '/' | '/tools/$toolId'
+  to: '/' | '/tools/$toolId' | '/tools/explain/$recordKind'
+  id: '__root__' | '/' | '/tools/$toolId' | '/tools/explain/$recordKind'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ToolsToolIdRoute: typeof ToolsToolIdRoute
+  ToolsExplainRecordKindRoute: typeof ToolsExplainRecordKindRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsToolIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/explain/$recordKind': {
+      id: '/tools/explain/$recordKind'
+      path: '/tools/explain/$recordKind'
+      fullPath: '/tools/explain/$recordKind'
+      preLoaderRoute: typeof ToolsExplainRecordKindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ToolsToolIdRoute: ToolsToolIdRoute,
+  ToolsExplainRecordKindRoute: ToolsExplainRecordKindRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -31,6 +31,7 @@ export type WorkspaceSnapshot = {
 
 export type RecordKindDefinition = {
   id: RecordKind
+  routeSegment: string
   label: string
   purpose: string
   safetyNote: string
@@ -56,6 +57,7 @@ export type ToolDefinition = {
 export const recordKindDefinitions: RecordKindDefinition[] = [
   {
     id: "care-instructions",
+    routeSegment: "care-instruction",
     label: "Care instructions",
     purpose: "Explain printed discharge or after-care directions without changing them.",
     safetyNote: "The original care instructions remain the source of truth.",
@@ -63,6 +65,7 @@ export const recordKindDefinitions: RecordKindDefinition[] = [
   },
   {
     id: "lab-result",
+    routeSegment: "lab-result",
     label: "Lab result",
     purpose: "Explain abbreviations, units, and printed reference ranges without interpreting a diagnosis.",
     safetyNote: "A reference-range comparison is not a diagnosis or treatment recommendation.",
@@ -70,6 +73,7 @@ export const recordKindDefinitions: RecordKindDefinition[] = [
   },
   {
     id: "medication",
+    routeSegment: "medication-directions",
     label: "Medication directions",
     purpose: "Organize a printed prescription without changing its directions.",
     safetyNote: "Never change doses or decide whether medicines can be combined.",
@@ -77,6 +81,7 @@ export const recordKindDefinitions: RecordKindDefinition[] = [
   },
   {
     id: "medical-bill",
+    routeSegment: "medical-bill",
     label: "Medical bill",
     purpose: "Translate a printed charge and identify questions for the billing office.",
     safetyNote: "Explain the printed line without deciding whether a charge is legally valid.",
@@ -84,6 +89,7 @@ export const recordKindDefinitions: RecordKindDefinition[] = [
   },
   {
     id: "other",
+    routeSegment: "other-health-record",
     label: "Other health record",
     purpose: "Explain a selected health-record excerpt using only the supplied text.",
     safetyNote: "Do not infer missing clinical context or replace professional advice.",
@@ -94,6 +100,10 @@ export const recordKindDefinitions: RecordKindDefinition[] = [
 export const recordKindsById = Object.fromEntries(
   recordKindDefinitions.map((recordKind) => [recordKind.id, recordKind]),
 ) as Record<RecordKind, RecordKindDefinition>
+
+export const recordKindsByRouteSegment = Object.fromEntries(
+  recordKindDefinitions.map((recordKind) => [recordKind.routeSegment, recordKind.id]),
+) as Record<string, RecordKind>
 
 export const toolDefinitions: ToolDefinition[] = [
   {
