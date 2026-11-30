@@ -8,9 +8,9 @@
     "dev:vite": "vite",
     "build": "vite build && tsc -b --pretty false",
     "typecheck": "tsc -b --pretty false",
-    "infra:plan": "alchemy plan --stage prod",
-    "deploy": "alchemy deploy --stage prod",
-    "destroy:plan": "alchemy destroy --stage prod --dry-run",
+    "infra:plan": "alchemy plan --stage prod --profile necros",
+    "deploy": "alchemy deploy --stage prod --profile necros",
+    "destroy:plan": "alchemy destroy --stage prod --profile necros --dry-run",
     "preview": "vite preview"
   },
   "dependencies": {
