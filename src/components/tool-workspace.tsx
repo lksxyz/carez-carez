@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Link } from "@tanstack/react-router"
+import { toast } from "@ui-sdk/react/toast"
 import { ArrowLeft, Check, CheckCircle, Cloud, DeviceMobile, FilePdf, FloppyDisk, Image, Info, SpinnerGap, WarningCircle, X } from "@phosphor-icons/react"
 
 import { Badge } from "@/components/ui/badge"
@@ -50,7 +51,9 @@ async function loadWorkspace(): Promise<WorkspaceSnapshot> {
   }
 }
 
-async function persistWorkspace(workspace: WorkspaceSnapshot) {
+type WorkspaceDestination = "workspace" | "browser"
+
+async function persistWorkspace(workspace: WorkspaceSnapshot): Promise<WorkspaceDestination> {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace))
   try {
     const response = await fetch("/api/workspace", {
@@ -59,8 +62,10 @@ async function persistWorkspace(workspace: WorkspaceSnapshot) {
       body: JSON.stringify({ workspace }),
     })
     if (!response.ok) throw new Error("Workspace storage rejected the update.")
+    return "workspace"
   } catch {
     // Local storage remains the visible fallback when the optional Worker API is unavailable.
+    return "browser"
   }
 }
 
@@ -145,9 +150,17 @@ function ToolWorkspace({ toolId, fixedRecordKind }: ToolWorkspaceProps) {
       journey: { activeTool: toolId, completed },
       updatedAt,
     }
-    await persistWorkspace(next)
-    setWorkspace(next)
-    setStatus("ready")
+    try {
+      const destination = await persistWorkspace(next)
+      setWorkspace(next)
+      setStatus("ready")
+      toast.success("Reviewed result saved", {
+        description: destination === "workspace" ? "Saved to your workspace." : "Saved in this browser.",
+      })
+    } catch {
+      setStatus("ready")
+      toast.error("The result could not be saved", { description: "Try saving again." })
+    }
   }
 
   function clearWorkspace() {
