@@ -40,33 +40,8 @@ function readLocalWorkspace(): WorkspaceSnapshot {
   }
 }
 
-async function loadWorkspace(): Promise<WorkspaceSnapshot> {
-  try {
-    const response = await fetch("/api/workspace")
-    if (!response.ok) return readLocalWorkspace()
-    const body = await response.json() as { workspace: unknown }
-    return isWorkspaceSnapshot(body.workspace) ? body.workspace : readLocalWorkspace()
-  } catch {
-    return readLocalWorkspace()
-  }
-}
-
-type WorkspaceDestination = "workspace" | "browser"
-
-async function persistWorkspace(workspace: WorkspaceSnapshot): Promise<WorkspaceDestination> {
+function saveWorkspace(workspace: WorkspaceSnapshot): void {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace))
-  try {
-    const response = await fetch("/api/workspace", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workspace }),
-    })
-    if (!response.ok) throw new Error("Workspace storage rejected the update.")
-    return "workspace"
-  } catch {
-    // Local storage remains the visible fallback when the optional Worker API is unavailable.
-    return "browser"
-  }
 }
 
 type ToolWorkspaceProps = {
@@ -93,25 +68,16 @@ function ToolWorkspace({ toolId, fixedRecordKind }: ToolWorkspaceProps) {
   }
 
   useEffect(() => {
-    let active = true
-    setStatus("loading")
-    loadWorkspace().then((snapshot) => {
-      if (!active) return
-      const record = snapshot.records[toolId]
-      const belongsToRoute = !fixedRecordKind || record.recordKind === fixedRecordKind
-      setWorkspace(snapshot)
-      setInput(belongsToRoute ? record.input : "")
-      setRecordKind(fixedRecordKind ?? record.recordKind)
-      setResult(belongsToRoute ? record.result : null)
-      setSource(belongsToRoute ? record.source : null)
-      setReviewed(belongsToRoute && record.reviewed)
-      setStatus("ready")
-    }).catch(() => {
-      if (!active) return
-      setError("The workspace could not be loaded. Reload the page to try again.")
-      setStatus("error")
-    })
-    return () => { active = false }
+    const snapshot = readLocalWorkspace()
+    const record = snapshot.records[toolId]
+    const belongsToRoute = !fixedRecordKind || record.recordKind === fixedRecordKind
+    setWorkspace(snapshot)
+    setInput(belongsToRoute ? record.input : "")
+    setRecordKind(fixedRecordKind ?? record.recordKind)
+    setResult(belongsToRoute ? record.result : null)
+    setSource(belongsToRoute ? record.source : null)
+    setReviewed(belongsToRoute && record.reviewed)
+    setStatus("ready")
   }, [fixedRecordKind, toolId])
 
   async function handleRun() {
@@ -137,7 +103,7 @@ function ToolWorkspace({ toolId, fixedRecordKind }: ToolWorkspaceProps) {
     }
   }
 
-  async function handleSave() {
+  function handleSave() {
     if (!workspace || !result) return
     setStatus("saving")
     const updatedAt = new Date().toISOString()
@@ -151,15 +117,13 @@ function ToolWorkspace({ toolId, fixedRecordKind }: ToolWorkspaceProps) {
       updatedAt,
     }
     try {
-      const destination = await persistWorkspace(next)
+      saveWorkspace(next)
       setWorkspace(next)
       setStatus("ready")
-      toast.success("Reviewed result saved", {
-        description: destination === "workspace" ? "Saved to your workspace." : "Saved in this browser.",
-      })
+      toast.success("Reviewed result saved", { description: "Saved in this browser on this device." })
     } catch {
       setStatus("ready")
-      toast.error("The result could not be saved", { description: "Try saving again." })
+      toast.error("The result could not be saved", { description: "Browser storage is unavailable. Try again." })
     }
   }
 

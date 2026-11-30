@@ -6,7 +6,7 @@ Carez Care helps patients understand confusing health-record text while keeping 
 
 Every generative inference request runs through Firebase AI Logic. The Web/Chrome app configures `InferenceMode.PREFER_ON_DEVICE`, initializes Gemini Nano from the user's action, and uses local inference when the device supports the request. Firebase AI Logic falls back to Gemini in the cloud when the local model is unavailable or cannot handle the input. The interface displays `On device` or `Firebase cloud` on every result so users and judges can verify the path used.
 
-Short selected-text tasks benefit from private, low-latency on-device processing. Complete documents and supported file uploads can use the cloud path while preserving the same review structure. Firebase App Check protects AI Logic requests. Cloudflare Workers and D1 provide optional workspace persistence, with browser storage as a fallback.
+Short selected-text tasks benefit from private, low-latency on-device processing. Complete documents and supported file uploads can use the cloud path while preserving the same review structure. Firebase App Check protects AI Logic requests. Reviewed results are saved only in browser storage on the device; no workspace data is stored on a server.
 
 The selected-text workflow covers care instructions, lab results, medication directions, medical bills, and other health records through record-specific prompts and safety boundaries. The document workflow handles broader context. The final workflow prepares prioritized doctor questions. Users must compare every generated explanation with the original source before saving it.
 
@@ -23,7 +23,7 @@ Carez Care addresses the gap between receiving a medical record and knowing what
 
 ## Work completed during the submission period
 
-Carez Care was created during the hackathon submission period. The three-workflow product, record-specific safety boundaries, Firebase AI Logic hybrid inference, App Check integration, structured-output validation, review gate, Cloudflare Worker API, D1 persistence, responsive interface, documentation, and deployment configuration were implemented during that period. Libraries and framework components are disclosed in `package.json` and used under their respective licenses.
+Carez Care was created during the hackathon submission period. The three-workflow product, record-specific safety boundaries, Firebase AI Logic hybrid inference, App Check integration, structured-output validation, review gate, browser-local persistence, responsive interface, documentation, and deployment configuration were implemented during that period. Libraries and framework components are disclosed in `package.json` and used under their respective licenses.
 
 ## Three-minute demo plan
 
@@ -41,7 +41,7 @@ Open **Review a document**. Upload a synthetic PDF or use an input that the loca
 
 ### 1:55–2:30: Product completeness
 
-Paste one unresolved point into **Prepare doctor questions** and show the prioritized output. Then show empty, loading, and error behavior, the source-preserving details, and saving a reviewed result. Mention browser-local persistence and the Cloudflare D1 workspace.
+Paste one unresolved point into **Prepare doctor questions** and show the prioritized output. Then show empty, loading, and error behavior, the source-preserving details, and saving a reviewed result. Mention that reviewed results are saved only in this browser.
 
 ### 2:30–2:55: Architecture and impact
 

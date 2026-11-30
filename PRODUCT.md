@@ -19,7 +19,7 @@ Firebase AI Logic prefers on-device inference and uses a cloud fallback when the
 
 ## Operating Context
 
-A user selects one of three patient-review workflows, provides source text or a supported document, reviews a structured result, confirms comparison with the source, and saves the reviewed result. Browser storage is used when the workspace API is unavailable.
+A user selects one of three patient-review workflows, provides source text or a supported document, reviews a structured result, confirms comparison with the source, and saves the reviewed result. The reviewed result is saved in browser storage on that device; no workspace data is stored on a server.
 
 ## Capabilities and Constraints
 

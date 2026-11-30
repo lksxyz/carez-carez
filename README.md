@@ -8,7 +8,7 @@ Patient-support platform using Firebase AI Logic hybrid inference across three f
 - TanStack Router file-based routing
 - shadcn preset `bNR1WRpKM` with Base UI primitives
 - Firebase AI Logic with `PREFER_ON_DEVICE`
-- Cloudflare Worker, static assets, and D1
+- Cloudflare Worker and static assets
 - Alchemy infrastructure as code
 
 ## Hackathon entry
@@ -29,7 +29,7 @@ pnpm alchemy profile edit --add Cloudflare
 pnpm dev
 ```
 
-Firebase configuration is required. Without it, AI actions fail with a configuration error; the app never substitutes canned output. D1 falls back to browser local storage when the Worker API is unavailable.
+Firebase configuration is required. Without it, AI actions fail with a configuration error; the app never substitutes canned output. Reviewed results are saved only in this browser's local storage; no review data is sent anywhere for storage.
 
 ## Firebase AI Logic
 
@@ -54,10 +54,7 @@ Firebase AI Logic enforces App Check. Local development enables the debug provid
 
 ## Cloudflare deployment
 
-Set the production origin so the Worker does not emit permissive CORS headers:
-
 ```sh
-export CAREZ_ALLOWED_ORIGIN="https://your-domain.example"
 pnpm infra:plan
 pnpm deploy
 ```
@@ -65,10 +62,9 @@ pnpm deploy
 Alchemy provisions:
 
 - one Vite website Worker with SPA asset fallback;
-- `/api/*` Worker-first routing;
-- one D1 database;
-- ordered SQL migrations from `migrations/`;
-- typed `DB` and `ALLOWED_ORIGIN` bindings.
+- `/api/*` Worker-first routing that returns 404 for every request.
+
+The Worker has no database binding and no storage endpoint. Reviewed results stay in the browser.
 
 Preview resource deletion with `pnpm destroy:plan`. Do not run the non-preview destroy command without reviewing the plan.
 
@@ -84,10 +80,9 @@ Browser
   ├─ Firebase AI Logic
   │    ├─ on-device short tasks
   │    └─ cloud fallback and long tasks
-  └─ /api/workspace
-       └─ Cloudflare Worker
-            └─ D1 workspace
+  └─ localStorage
+       └─ reviewed workspace on this device
 ```
 
-The D1 API accepts only the three known workflow records, rejects requests over 256 KiB, uses parameterized statements, and stores one fixed workspace. Version 3 intentionally starts a clean workspace instead of importing the earlier ten-tool draft. This boundary is a single-workspace design, not multi-user production authentication.
+The whole workspace snapshot — three workflow records plus journey state — is written only to `localStorage` under `carez-workspace-v3` on the device that saved it. There is no server persistence and no API that accepts patient data, so another browser or phone never sees the saved review. Version 3 intentionally starts a clean workspace instead of importing the earlier ten-tool draft. Clearing browser storage removes the saved review.
 
